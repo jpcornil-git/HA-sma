@@ -18,17 +18,6 @@ from .sma_webbox import WEBBOX_PORT, WEBBOX_TIMEOUT, SmaWebboxConnectionExceptio
 
 _LOGGER = logging.getLogger(__name__)
 
-# Schema definition for configuration.yaml
-COMPONENT_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_IP_ADDRESS): cv.string,
-        vol.Optional(CONF_PORT, default=WEBBOX_PORT): cv.port,
-        vol.Optional(
-            CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
-        ): cv.positive_int,
-    }
-)
-
 
 def get_title(user_input) -> str:
     """Create component title."""
@@ -55,24 +44,10 @@ class SmaWebboxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_import(self, user_input=None):
         """Update or create a new component from configuration.yaml."""
-        # Parameter validation
-        try:    
-            # Validate configuration data format and add default values
-            self._data = COMPONENT_SCHEMA(user_input)
-            # Verify ip address format
-            ip_address(user_input[CONF_IP_ADDRESS])
-        except Exception as ex:  # pylint: disable=broad-except
-            msg = f"Invalid yaml configuration ({ex})"
-            _LOGGER.error(msg)
-            self.hass.components.persistent_notification.create(
-                msg,
-                title=f"{DOMAIN} configuration",
-                notification_id=f"{DOMAIN} notification",
-            )
-            return self.async_abort(reason="invalid_parameter")
+        self._data = user_input
 
         # Update entry with yaml configuration then abort if it exists already
-        unique_id = get_unique_id(user_input)
+        unique_id = get_unique_id(self._data)
         config_entry = await self.async_set_unique_id(unique_id)
         if config_entry:
             if self.hass.config_entries.async_update_entry(

@@ -1,9 +1,12 @@
 """SMA Webbox component entry point."""
 import logging
 import asyncio
+import voluptuous as vol
 from datetime import timedelta
+from ipaddress import ip_address
 from typing import Tuple
 
+import homeassistant.helpers.config_validation as cv
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import (
     CONF_IP_ADDRESS,
@@ -34,6 +37,33 @@ from .sma_webbox import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _validate_ip_address(value: str) -> str:
+    """Validate an IP address while preserving its string representation."""
+    try:
+        ip_address(value)
+    except ValueError as err:
+        raise vol.Invalid("Invalid IP address") from err
+    return value
+
+
+CONFIG_SCHEMA = vol.Schema(
+    {
+        DOMAIN: vol.Schema(
+            {
+                vol.Required(CONF_IP_ADDRESS): vol.All(
+                    cv.string, _validate_ip_address
+                ),
+                vol.Optional(CONF_PORT, default=WEBBOX_PORT): cv.port,
+                vol.Optional(
+                    CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
+                ): cv.positive_int,
+            }
+        )
+    },
+    extra=vol.ALLOW_EXTRA,
+)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
