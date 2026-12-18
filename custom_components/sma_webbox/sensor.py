@@ -101,7 +101,7 @@ async def async_setup_entry(
     # Register the webbox plant device.
     plant_device = device_registry.async_get(hass).async_get_or_create(
         config_entry_id=config_entry.entry_id,
-        **device_info,
+        **device_info.as_dict(),
     )
 
     # Add sensors from device list
