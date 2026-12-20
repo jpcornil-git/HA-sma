@@ -99,9 +99,14 @@ async def async_setup_entry(
         )
 
     # Register the webbox plant device.
+    # DeviceInfo is a plain dict (TypedDict) on older HA versions and a
+    # dataclass with as_dict() on newer ones; support both.
+    device_info_dict = (
+        device_info.as_dict() if hasattr(device_info, "as_dict") else dict(device_info)
+    )
     plant_device = device_registry.async_get(hass).async_get_or_create(
         config_entry_id=config_entry.entry_id,
-        **device_info.as_dict(),
+        **device_info_dict,
     )
 
     # Add sensors from device list
